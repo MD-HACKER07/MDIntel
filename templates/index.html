@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="MD ABU SHALEM ALAM">
+    <meta name="copyright" content="© 2026 MD ABU SHALEM ALAM - abushalem.site">
+    <title>🔍 MDIntel - OSINT Framework</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #00f0ff; --secondary: #ff00ff; --success: #00ff88; --warning: #ffaa00; --danger: #ff0055; --bg: #0a0a1a; --card: rgba(20,30,50,0.95); --text: #e0e0ff; }
+        body { font-family: 'Rajdhani', sans-serif; background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%); color: var(--text); min-height: 100vh; -webkit-user-select: none; user-select: none; }
+        .header { background: var(--card); padding: 1rem 2rem; border-bottom: 2px solid var(--primary); display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 1rem; }
+        .logo i { font-size: 2.5rem; color: var(--primary); }
+        .logo-text { font-family: 'Orbitron', sans-serif; }
+        .logo-main { font-size: 1.8rem; color: var(--primary); }
+        .logo-sub { font-size: 0.75rem; opacity: 0.7; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .search-box { background: var(--card); padding: 2rem; border-radius: 15px; margin-bottom: 2rem; border: 1px solid rgba(0,240,255,0.3); }
+        .search-input { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .search-input input { flex: 1; padding: 1rem; border-radius: 10px; border: 2px solid var(--primary); background: rgba(0,0,0,0.3); color: var(--text); font-size: 1.1rem; }
+        .search-input input:focus { outline: none; box-shadow: 0 0 20px rgba(0,240,255,0.3); }
+        .search-input button { padding: 1rem 2rem; border-radius: 10px; border: none; background: var(--primary); color: #000; font-weight: bold; cursor: pointer; font-size: 1rem; }
+        .search-input button:hover { filter: brightness(1.2); }
+        .type-selector { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .type-btn { padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid var(--primary); background: transparent; color: var(--text); cursor: pointer; font-size: 0.85rem; transition: all 0.3s; }
+        .type-btn:hover, .type-btn.active { background: var(--primary); color: #000; }
+</style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo"><i class="fas fa-search-location"></i><div class="logo-text"><div class="logo-main">MDIntel</div><div class="logo-sub">OSINT Framework | © MD ABU SHALEM ALAM</div></div></div>
+        <div style="font-size:0.9rem;opacity:0.7">v1.0.0</div>
+    </header>
+    <div class="container">
+        <div class="search-box">
+            <div class="search-input">
+                <input type="text" id="query" placeholder="Enter domain, IP, email, username, URL, or hash...">
+                <button onclick="investigate()"><i class="fas fa-search"></i> Investigate</button>
+            </div>
+            <div class="type-selector">
+                <button class="type-btn active" data-type="">Auto-Detect</button>
+                <button class="type-btn" data-type="DOMAIN">Domain</button>
+                <button class="type-btn" data-type="IP_ADDRESS">IP Address</button>
+                <button class="type-btn" data-type="EMAIL">Email</button>
+                <button class="type-btn" data-type="USERNAME">Username</button>
+                <button class="type-btn" data-type="URL">URL</button>
+                <button class="type-btn" data-type="HASH">Hash</button>
+            </div>
+        </div>
+        <style>
+            .results { background: var(--card); padding: 1.5rem; border-radius: 15px; border: 1px solid rgba(0,240,255,0.2); display: none; }
+            .results.active { display: block; }
+            .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(0,240,255,0.2); }
+            .result-type { font-family: 'Orbitron'; color: var(--primary); }
+            .threat-badge { padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: bold; }
+            .threat-safe { background: rgba(0,255,136,0.2); color: var(--success); }
+            .threat-low { background: rgba(0,240,255,0.2); color: var(--primary); }
+            .threat-medium { background: rgba(255,170,0,0.2); color: var(--warning); }
+            .threat-high { background: rgba(255,0,85,0.2); color: var(--danger); }
+            .threat-critical { background: var(--danger); color: #fff; }
+            .result-data { background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 10px; font-family: monospace; font-size: 0.85rem; max-height: 500px; overflow-y: auto; white-space: pre-wrap; }
+            .quick-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem; }
+            .tool-card { background: var(--card); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(0,240,255,0.2); cursor: pointer; transition: all 0.3s; text-align: center; }
+            .tool-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+            .tool-card i { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+            .tool-card h3 { font-family: 'Orbitron'; font-size: 1rem; margin-bottom: 0.3rem; }
+            .tool-card p { font-size: 0.8rem; opacity: 0.7; }
+            .loading { display: none; text-align: center; padding: 2rem; }
+            .loading.active { display: block; }
+            .loading i { font-size: 3rem; color: var(--primary); animation: spin 1s linear infinite; }
+            @keyframes spin { to { transform: rotate(360deg); } }
+            .footer { text-align: center; padding: 2rem; margin-top: 2rem; border-top: 1px solid rgba(0,240,255,0.2); font-size: 0.85rem; opacity: 0.7; }
+            .footer a { color: var(--primary); text-decoration: none; }
+            .stats { display: flex; gap: 2rem; justify-content: center; margin-bottom: 2rem; }
+            .stat { text-align: center; }
+            .stat-value { font-size: 2rem; font-family: 'Orbitron'; color: var(--primary); }
+            .stat-label { font-size: 0.85rem; opacity: 0.7; }
+        </style>
+        <div class="stats">
+            <div class="stat"><div class="stat-value" id="stat-searches">0</div><div class="stat-label">Searches</div></div>
+            <div class="stat"><div class="stat-value" id="stat-results">0</div><div class="stat-label">Results</div></div>
+        </div>
+        <div class="loading" id="loading"><i class="fas fa-spinner"></i><p style="margin-top:1rem">Gathering intelligence...</p></div>
+        <div class="results" id="results">
+            <div class="result-header">
+                <div><span class="result-type" id="result-type">DOMAIN</span> - <span id="result-query">example.com</span></div>
+                <span class="threat-badge threat-safe" id="threat-badge">SAFE</span>
+            </div>
+            <div class="result-data" id="result-data"></div>
+        </div>
+        <div class="quick-tools">
+            <div class="tool-card" onclick="setType('DOMAIN')"><i class="fas fa-globe"></i><h3>Domain Intel</h3><p>DNS, WHOIS, SSL, Subdomains</p></div>
+            <div class="tool-card" onclick="setType('IP_ADDRESS')"><i class="fas fa-network-wired"></i><h3>IP Lookup</h3><p>Geolocation, ASN, Ports</p></div>
+            <div class="tool-card" onclick="setType('EMAIL')"><i class="fas fa-envelope"></i><h3>Email Intel</h3><p>Validation, Breaches, Social</p></div>
+            <div class="tool-card" onclick="setType('USERNAME')"><i class="fas fa-user-secret"></i><h3>Username Search</h3><p>30+ Social Platforms</p></div>
+            <div class="tool-card" onclick="setType('URL')"><i class="fas fa-link"></i><h3>URL Analysis</h3><p>Redirects, Threats, SSL</p></div>
+            <div class="tool-card" onclick="setType('HASH')"><i class="fas fa-fingerprint"></i><h3>Hash Lookup</h3><p>MD5, SHA1, SHA256</p></div>
+        </div>
+    </div>
+    <footer class="footer">© 2026 <a href="https://abushalem.site" target="_blank">MD ABU SHALEM ALAM</a> | <a href="https://github.com/MD-HACKER07" target="_blank">GitHub</a> | All Rights Reserved</footer>
+    <script>
+        let selectedType = '';
+        document.querySelectorAll('.type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedType = btn.dataset.type;
+            });
+        });
+        function setType(type) { selectedType = type; document.querySelectorAll('.type-btn').forEach(b => { b.classList.toggle('active', b.dataset.type === type); }); document.getElementById('query').focus(); }
+        async function investigate() {
+            const query = document.getElementById('query').value.trim();
+            if (!query) return alert('Enter a query');
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('results').classList.remove('active');
+            try {
+                const res = await fetch('/api/investigate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ query, type: selectedType }) });
+                const data = await res.json();
+                document.getElementById('result-type').textContent = data.type;
+                document.getElementById('result-query').textContent = data.query;
+                document.getElementById('result-data').textContent = JSON.stringify(data.data, null, 2);
+                const badge = document.getElementById('threat-badge');
+                badge.textContent = data.threat_level;
+                badge.className = 'threat-badge threat-' + data.threat_level.toLowerCase();
+                document.getElementById('results').classList.add('active');
+                loadStats();
+            } catch(e) { alert('Error: ' + e.message); }
+            document.getElementById('loading').classList.remove('active');
+        }
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const data = await res.json();
+                document.getElementById('stat-searches').textContent = data.database?.total_searches || 0;
+                document.getElementById('stat-results').textContent = data.database?.total_results || 0;
+            } catch(e) {}
+        }
+        document.getElementById('query').addEventListener('keypress', e => { if (e.key === 'Enter') investigate(); });
+        loadStats();
+    </script>
+    <script>document.addEventListener('contextmenu', e => e.preventDefault());</script>
+</body>
+</html>
