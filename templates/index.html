@@ -2,146 +2,414 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="author" content="MD ABU SHALEM ALAM">
     <meta name="copyright" content="© 2026 MD ABU SHALEM ALAM - abushalem.site">
-    <title>🔍 MDIntel - OSINT Framework</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        :root { --primary: #00f0ff; --secondary: #ff00ff; --success: #00ff88; --warning: #ffaa00; --danger: #ff0055; --bg: #0a0a1a; --card: rgba(20,30,50,0.95); --text: #e0e0ff; }
-        body { font-family: 'Rajdhani', sans-serif; background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%); color: var(--text); min-height: 100vh; -webkit-user-select: none; user-select: none; }
-        .header { background: var(--card); padding: 1rem 2rem; border-bottom: 2px solid var(--primary); display: flex; justify-content: space-between; align-items: center; }
-        .logo { display: flex; align-items: center; gap: 1rem; }
-        .logo i { font-size: 2.5rem; color: var(--primary); }
-        .logo-text { font-family: 'Orbitron', sans-serif; }
-        .logo-main { font-size: 1.8rem; color: var(--primary); }
-        .logo-sub { font-size: 0.75rem; opacity: 0.7; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
-        .search-box { background: var(--card); padding: 2rem; border-radius: 15px; margin-bottom: 2rem; border: 1px solid rgba(0,240,255,0.3); }
-        .search-input { display: flex; gap: 1rem; margin-bottom: 1rem; }
-        .search-input input { flex: 1; padding: 1rem; border-radius: 10px; border: 2px solid var(--primary); background: rgba(0,0,0,0.3); color: var(--text); font-size: 1.1rem; }
-        .search-input input:focus { outline: none; box-shadow: 0 0 20px rgba(0,240,255,0.3); }
-        .search-input button { padding: 1rem 2rem; border-radius: 10px; border: none; background: var(--primary); color: #000; font-weight: bold; cursor: pointer; font-size: 1rem; }
-        .search-input button:hover { filter: brightness(1.2); }
-        .type-selector { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-        .type-btn { padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid var(--primary); background: transparent; color: var(--text); cursor: pointer; font-size: 0.85rem; transition: all 0.3s; }
-        .type-btn:hover, .type-btn.active { background: var(--primary); color: #000; }
-</style>
+    <meta name="theme-color" content="#00f0ff">
+    <title>🔍 MDIntel PRO - Advanced OSINT Framework | MD ABU SHALEM ALAM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-    <header class="header">
-        <div class="logo"><i class="fas fa-search-location"></i><div class="logo-text"><div class="logo-main">MDIntel</div><div class="logo-sub">OSINT Framework | © MD ABU SHALEM ALAM</div></div></div>
-        <div style="font-size:0.9rem;opacity:0.7">v1.0.0</div>
-    </header>
-    <div class="container">
-        <div class="search-box">
-            <div class="search-input">
-                <input type="text" id="query" placeholder="Enter domain, IP, email, username, URL, or hash...">
-                <button onclick="investigate()"><i class="fas fa-search"></i> Investigate</button>
-            </div>
-            <div class="type-selector">
-                <button class="type-btn active" data-type="">Auto-Detect</button>
-                <button class="type-btn" data-type="DOMAIN">Domain</button>
-                <button class="type-btn" data-type="IP_ADDRESS">IP Address</button>
-                <button class="type-btn" data-type="EMAIL">Email</button>
-                <button class="type-btn" data-type="USERNAME">Username</button>
-                <button class="type-btn" data-type="URL">URL</button>
-                <button class="type-btn" data-type="HASH">Hash</button>
-            </div>
-        </div>
-        <style>
-            .results { background: var(--card); padding: 1.5rem; border-radius: 15px; border: 1px solid rgba(0,240,255,0.2); display: none; }
-            .results.active { display: block; }
-            .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(0,240,255,0.2); }
-            .result-type { font-family: 'Orbitron'; color: var(--primary); }
-            .threat-badge { padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: bold; }
-            .threat-safe { background: rgba(0,255,136,0.2); color: var(--success); }
-            .threat-low { background: rgba(0,240,255,0.2); color: var(--primary); }
-            .threat-medium { background: rgba(255,170,0,0.2); color: var(--warning); }
-            .threat-high { background: rgba(255,0,85,0.2); color: var(--danger); }
-            .threat-critical { background: var(--danger); color: #fff; }
-            .result-data { background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 10px; font-family: monospace; font-size: 0.85rem; max-height: 500px; overflow-y: auto; white-space: pre-wrap; }
-            .quick-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem; }
-            .tool-card { background: var(--card); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(0,240,255,0.2); cursor: pointer; transition: all 0.3s; text-align: center; }
-            .tool-card:hover { border-color: var(--primary); transform: translateY(-5px); }
-            .tool-card i { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
-            .tool-card h3 { font-family: 'Orbitron'; font-size: 1rem; margin-bottom: 0.3rem; }
-            .tool-card p { font-size: 0.8rem; opacity: 0.7; }
-            .loading { display: none; text-align: center; padding: 2rem; }
-            .loading.active { display: block; }
-            .loading i { font-size: 3rem; color: var(--primary); animation: spin 1s linear infinite; }
-            @keyframes spin { to { transform: rotate(360deg); } }
-            .footer { text-align: center; padding: 2rem; margin-top: 2rem; border-top: 1px solid rgba(0,240,255,0.2); font-size: 0.85rem; opacity: 0.7; }
-            .footer a { color: var(--primary); text-decoration: none; }
-            .stats { display: flex; gap: 2rem; justify-content: center; margin-bottom: 2rem; }
-            .stat { text-align: center; }
-            .stat-value { font-size: 2rem; font-family: 'Orbitron'; color: var(--primary); }
-            .stat-label { font-size: 0.85rem; opacity: 0.7; }
-        </style>
-        <div class="stats">
-            <div class="stat"><div class="stat-value" id="stat-searches">0</div><div class="stat-label">Searches</div></div>
-            <div class="stat"><div class="stat-value" id="stat-results">0</div><div class="stat-label">Results</div></div>
-        </div>
-        <div class="loading" id="loading"><i class="fas fa-spinner"></i><p style="margin-top:1rem">Gathering intelligence...</p></div>
-        <div class="results" id="results">
-            <div class="result-header">
-                <div><span class="result-type" id="result-type">DOMAIN</span> - <span id="result-query">example.com</span></div>
-                <span class="threat-badge threat-safe" id="threat-badge">SAFE</span>
-            </div>
-            <div class="result-data" id="result-data"></div>
-        </div>
-        <div class="quick-tools">
-            <div class="tool-card" onclick="setType('DOMAIN')"><i class="fas fa-globe"></i><h3>Domain Intel</h3><p>DNS, WHOIS, SSL, Subdomains</p></div>
-            <div class="tool-card" onclick="setType('IP_ADDRESS')"><i class="fas fa-network-wired"></i><h3>IP Lookup</h3><p>Geolocation, ASN, Ports</p></div>
-            <div class="tool-card" onclick="setType('EMAIL')"><i class="fas fa-envelope"></i><h3>Email Intel</h3><p>Validation, Breaches, Social</p></div>
-            <div class="tool-card" onclick="setType('USERNAME')"><i class="fas fa-user-secret"></i><h3>Username Search</h3><p>30+ Social Platforms</p></div>
-            <div class="tool-card" onclick="setType('URL')"><i class="fas fa-link"></i><h3>URL Analysis</h3><p>Redirects, Threats, SSL</p></div>
-            <div class="tool-card" onclick="setType('HASH')"><i class="fas fa-fingerprint"></i><h3>Hash Lookup</h3><p>MD5, SHA1, SHA256</p></div>
-        </div>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+:root{--p:#00f0ff;--s:#ff00ff;--g:#00ff88;--w:#ffaa00;--d:#ff0055;--bg:#030308;--card:rgba(8,15,30,0.98);--card2:rgba(15,25,45,0.95);--txt:#e0e8ff;--dim:#6080a0}
+html{scroll-behavior:smooth}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(0,240,255,.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(255,0,255,.05) 0%,transparent 40%);pointer-events:none;z-index:-1}
+.grid{position:fixed;inset:0;background-image:linear-gradient(rgba(0,240,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:-1}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}
+::-webkit-scrollbar-thumb{background:var(--p);border-radius:3px}
+.header{background:var(--card);padding:.8rem 1.5rem;border-bottom:2px solid var(--p);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px)}
+.logo{display:flex;align-items:center;gap:.7rem}
+.logo-icon{width:45px;height:45px;background:linear-gradient(135deg,var(--p),var(--s));border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(0,240,255,.4)}
+.logo-icon i{font-size:1.4rem;color:#000}
+.logo-main{font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;background:linear-gradient(90deg,var(--p),var(--s),var(--p));background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradient 3s linear infinite}
+@keyframes gradient{0%{background-position:0%}100%{background-position:200%}}
+.logo-sub{font-size:.6rem;color:var(--dim);letter-spacing:1px}
+.header-right{display:flex;align-items:center;gap:1rem}
+.ver{font-family:'JetBrains Mono';font-size:.65rem;color:var(--p);padding:.25rem .6rem;border:1px solid var(--p);border-radius:12px}
+.status{display:flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--g)}
+.status-dot{width:8px;height:8px;background:var(--g);border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.container{max-width:1600px;margin:0 auto;padding:1.5rem}
+@media(max-width:768px){.header{padding:.6rem 1rem}.logo-main{font-size:1.1rem}.status{display:none}}
+</style>
+<div class="grid"></div>
+<header class="header">
+    <div class="logo">
+        <div class="logo-icon"><i class="fas fa-satellite-dish"></i></div>
+        <div><div class="logo-main">MDIntel PRO</div><div class="logo-sub">© MD ABU SHALEM ALAM | abushalem.site</div></div>
     </div>
-    <footer class="footer">© 2026 <a href="https://abushalem.site" target="_blank">MD ABU SHALEM ALAM</a> | <a href="https://github.com/MD-HACKER07" target="_blank">GitHub</a> | All Rights Reserved</footer>
-    <script>
-        let selectedType = '';
-        document.querySelectorAll('.type-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                selectedType = btn.dataset.type;
-            });
-        });
-        function setType(type) { selectedType = type; document.querySelectorAll('.type-btn').forEach(b => { b.classList.toggle('active', b.dataset.type === type); }); document.getElementById('query').focus(); }
-        async function investigate() {
-            const query = document.getElementById('query').value.trim();
-            if (!query) return alert('Enter a query');
-            document.getElementById('loading').classList.add('active');
-            document.getElementById('results').classList.remove('active');
-            try {
-                const res = await fetch('/api/investigate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ query, type: selectedType }) });
-                const data = await res.json();
-                document.getElementById('result-type').textContent = data.type;
-                document.getElementById('result-query').textContent = data.query;
-                document.getElementById('result-data').textContent = JSON.stringify(data.data, null, 2);
-                const badge = document.getElementById('threat-badge');
-                badge.textContent = data.threat_level;
-                badge.className = 'threat-badge threat-' + data.threat_level.toLowerCase();
-                document.getElementById('results').classList.add('active');
-                loadStats();
-            } catch(e) { alert('Error: ' + e.message); }
-            document.getElementById('loading').classList.remove('active');
-        }
-        async function loadStats() {
-            try {
-                const res = await fetch('/api/stats');
-                const data = await res.json();
-                document.getElementById('stat-searches').textContent = data.database?.total_searches || 0;
-                document.getElementById('stat-results').textContent = data.database?.total_results || 0;
-            } catch(e) {}
-        }
-        document.getElementById('query').addEventListener('keypress', e => { if (e.key === 'Enter') investigate(); });
-        loadStats();
-    </script>
-    <script>document.addEventListener('contextmenu', e => e.preventDefault());</script>
+    <div class="header-right">
+        <div class="status"><span class="status-dot"></span>ONLINE</div>
+        <span class="ver">v2.0</span>
+    </div>
+</header>
+<div class="container">
+<style>
+.hero{text-align:center;padding:2rem 1rem;margin-bottom:1.5rem}
+.hero h1{font-family:'Orbitron';font-size:1.8rem;margin-bottom:.5rem;background:linear-gradient(90deg,var(--p),#fff,var(--s));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--dim);font-size:1rem;max-width:600px;margin:0 auto}
+.search-box{background:var(--card);padding:1.5rem;border-radius:20px;border:1px solid rgba(0,240,255,.2);margin-bottom:1.5rem;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.search-row{display:flex;gap:1rem;margin-bottom:1rem}
+.search-input{flex:1;position:relative}
+.search-input input{width:100%;padding:1rem 1rem 1rem 3rem;border-radius:12px;border:2px solid rgba(0,240,255,.2);background:rgba(0,0,0,.5);color:#fff;font-size:1rem;font-family:'Rajdhani';transition:.3s}
+.search-input input:focus{outline:none;border-color:var(--p);box-shadow:0 0 30px rgba(0,240,255,.2)}
+.search-input input::placeholder{color:rgba(255,255,255,.3)}
+.search-input>i{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--p)}
+.search-btn{padding:1rem 2rem;border-radius:12px;border:none;background:linear-gradient(135deg,var(--p),#0088ff);color:#000;font-weight:700;font-size:1rem;cursor:pointer;font-family:'Orbitron';transition:.3s;display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+.search-btn:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(0,240,255,.5)}
+.types{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
+.tbtn{padding:.45rem .9rem;border-radius:20px;border:1px solid rgba(0,240,255,.2);background:transparent;color:var(--txt);cursor:pointer;font-size:.75rem;font-family:'Rajdhani';font-weight:600;transition:.3s}
+.tbtn:hover{border-color:var(--p);background:rgba(0,240,255,.1)}
+.tbtn.active{background:var(--p);color:#000;border-color:var(--p)}
+@media(max-width:600px){.search-row{flex-direction:column}.search-btn{width:100%;justify-content:center}.hero h1{font-size:1.3rem}.tbtn{font-size:.65rem;padding:.35rem .6rem}}
+</style>
+<div class="hero">
+    <h1>🛰️ Advanced OSINT Intelligence Platform</h1>
+    <p>Domain • IP • Email • Phone • Username • Dark Web • Crypto • Image • Documents</p>
+</div>
+<div class="search-box">
+    <div class="search-row">
+        <div class="search-input"><i class="fas fa-crosshairs"></i><input type="text" id="query" placeholder="Enter target: domain, IP, email, phone, username, hash, crypto address..." autocomplete="off"></div>
+        <button class="search-btn" onclick="investigate()"><i class="fas fa-radar"></i>INVESTIGATE</button>
+    </div>
+    <div class="types">
+        <button class="tbtn active" data-type="">🎯 Auto</button>
+        <button class="tbtn" data-type="DOMAIN">🌐 Domain</button>
+        <button class="tbtn" data-type="IP_ADDRESS">🖥️ IP</button>
+        <button class="tbtn" data-type="EMAIL">📧 Email</button>
+        <button class="tbtn" data-type="PHONE">📱 Phone</button>
+        <button class="tbtn" data-type="USERNAME">👤 Username</button>
+        <button class="tbtn" data-type="URL">🔗 URL</button>
+        <button class="tbtn" data-type="HASH">🔐 Hash</button>
+    </div>
+</div>
+<style>
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--card);padding:1.2rem;border-radius:15px;border:1px solid rgba(0,240,255,.15);text-align:center;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--p),var(--s))}
+.stat-val{font-family:'Orbitron';font-size:1.8rem;font-weight:900;color:var(--p)}
+.stat-lbl{font-size:.7rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-top:.2rem}
+.loading{display:none;text-align:center;padding:3rem}
+.loading.active{display:block}
+.spinner{width:60px;height:60px;border:3px solid rgba(0,240,255,.1);border-top-color:var(--p);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-txt{color:var(--p);font-family:'Orbitron';font-size:.85rem;animation:pulse 1s infinite}
+.results{display:none;background:var(--card);border-radius:20px;border:1px solid rgba(0,240,255,.2);overflow:hidden;margin-bottom:1.5rem}
+.results.active{display:block;animation:slideUp .4s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.res-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;background:linear-gradient(90deg,rgba(0,240,255,.08),rgba(255,0,255,.05));border-bottom:1px solid rgba(0,240,255,.15);flex-wrap:wrap;gap:.5rem}
+.res-info{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.res-type{font-family:'Orbitron';font-size:.95rem;color:var(--p);padding:.3rem .8rem;background:rgba(0,240,255,.1);border-radius:8px}
+.res-query{font-family:'JetBrains Mono';font-size:.8rem;color:var(--dim);word-break:break-all}
+.badge{padding:.35rem .9rem;border-radius:20px;font-size:.65rem;font-weight:700;font-family:'Orbitron';text-transform:uppercase}
+.badge-unknown{background:rgba(100,100,100,.2);color:#888}
+.badge-safe{background:rgba(0,255,136,.15);color:var(--g);border:1px solid rgba(0,255,136,.3)}
+.badge-low{background:rgba(0,240,255,.15);color:var(--p);border:1px solid rgba(0,240,255,.3)}
+.badge-medium{background:rgba(255,170,0,.15);color:var(--w);border:1px solid rgba(255,170,0,.3)}
+.badge-high,.badge-critical{background:rgba(255,0,85,.15);color:var(--d);border:1px solid rgba(255,0,85,.3)}
+.res-body{padding:1.2rem;max-height:450px;overflow-y:auto}
+.res-data{background:rgba(0,0,0,.5);padding:1.2rem;border-radius:12px;font-family:'JetBrains Mono';font-size:.75rem;white-space:pre-wrap;word-break:break-all;line-height:1.6;color:var(--g);border:1px solid rgba(0,255,136,.15)}
+.res-actions{display:flex;gap:.5rem;padding:1rem 1.5rem;border-top:1px solid rgba(0,240,255,.1);background:rgba(0,0,0,.2)}
+.res-btn{padding:.5rem 1rem;border-radius:8px;border:1px solid rgba(0,240,255,.2);background:transparent;color:var(--txt);cursor:pointer;font-size:.75rem;transition:.3s}
+.res-btn:hover{background:rgba(0,240,255,.1);border-color:var(--p)}
+</style>
+<div class="stats-row">
+    <div class="stat-card"><div class="stat-val" id="stat-searches">0</div><div class="stat-lbl">Total Searches</div></div>
+    <div class="stat-card"><div class="stat-val" id="stat-results">0</div><div class="stat-lbl">Results Found</div></div>
+    <div class="stat-card"><div class="stat-val">15+</div><div class="stat-lbl">Intel Modules</div></div>
+    <div class="stat-card"><div class="stat-val">30+</div><div class="stat-lbl">Platforms</div></div>
+</div>
+<div class="loading" id="loading"><div class="spinner"></div><div class="load-txt">🔍 Gathering Intelligence...</div></div>
+<div class="results" id="results">
+    <div class="res-head">
+        <div class="res-info"><span class="res-type" id="res-type">DOMAIN</span><span class="res-query" id="res-query">target</span></div>
+        <span class="badge badge-unknown" id="badge">UNKNOWN</span>
+    </div>
+    <div class="res-body"><pre class="res-data" id="res-data"></pre></div>
+    <div class="res-actions">
+        <button class="res-btn" onclick="copyResults()"><i class="fas fa-copy"></i> Copy</button>
+        <button class="res-btn" onclick="downloadResults()"><i class="fas fa-download"></i> Export</button>
+        <button class="res-btn" onclick="clearResults()"><i class="fas fa-trash"></i> Clear</button>
+    </div>
+</div>
+<style>
+.section-title{font-family:'Orbitron';text-align:center;margin:2rem 0 1.2rem;color:var(--p);font-size:1rem;display:flex;align-items:center;justify-content:center;gap:.8rem}
+.section-title::before,.section-title::after{content:'';flex:1;max-width:100px;height:1px;background:linear-gradient(90deg,transparent,var(--p),transparent)}
+.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem}
+.mod{background:var(--card);padding:1.3rem;border-radius:16px;border:1px solid rgba(0,240,255,.12);cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.mod::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,240,255,.1),transparent 60%);opacity:0;transition:.3s}
+.mod:hover{border-color:var(--p);transform:translateY(-4px);box-shadow:0 15px 40px rgba(0,0,0,.4)}
+.mod:hover::before{opacity:1}
+.mod-icon{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,rgba(0,240,255,.15),rgba(255,0,255,.08));display:flex;align-items:center;justify-content:center;margin-bottom:.8rem}
+.mod-icon i{font-size:1.4rem;color:var(--p)}
+.mod h3{font-family:'Orbitron';font-size:.8rem;margin-bottom:.3rem;color:#fff}
+.mod p{font-size:.68rem;color:var(--dim);line-height:1.4}
+.mod-badge{position:absolute;top:.8rem;right:.8rem;font-size:.5rem;padding:.2rem .5rem;background:var(--s);color:#fff;border-radius:8px;font-weight:700}
+@media(max-width:500px){.modules{grid-template-columns:repeat(2,1fr)}.mod{padding:1rem}.mod h3{font-size:.7rem}.mod p{font-size:.6rem}}
+</style>
+<h2 class="section-title">🛠️ INTELLIGENCE MODULES</h2>
+<div class="modules">
+    <div class="mod" onclick="setType('DOMAIN')"><div class="mod-icon"><i class="fas fa-globe"></i></div><h3>Domain Intel</h3><p>DNS, WHOIS, SSL, Subdomains, Tech Detection</p></div>
+    <div class="mod" onclick="setType('IP_ADDRESS')"><div class="mod-icon"><i class="fas fa-network-wired"></i></div><h3>IP Lookup</h3><p>GeoIP, ASN, Ports, Reverse DNS</p></div>
+    <div class="mod" onclick="setType('EMAIL')"><div class="mod-icon"><i class="fas fa-envelope"></i></div><h3>Email Intel</h3><p>Validation, MX, Breaches, Social</p></div>
+    <div class="mod" onclick="setType('PHONE')"><div class="mod-icon"><i class="fas fa-phone"></i></div><h3>Phone Lookup</h3><p>Carrier, Location, Line Type</p><span class="mod-badge">NEW</span></div>
+    <div class="mod" onclick="setType('USERNAME')"><div class="mod-icon"><i class="fas fa-user-secret"></i></div><h3>Username Search</h3><p>30+ Social Platforms</p></div>
+    <div class="mod" onclick="setType('URL')"><div class="mod-icon"><i class="fas fa-link"></i></div><h3>URL Analysis</h3><p>Redirects, Threats, Phishing</p></div>
+    <div class="mod" onclick="setType('HASH')"><div class="mod-icon"><i class="fas fa-fingerprint"></i></div><h3>Hash Lookup</h3><p>MD5, SHA1, SHA256, Malware</p></div>
+    <div class="mod" onclick="alert('Dark Web module - Premium feature')"><div class="mod-icon"><i class="fas fa-user-ninja"></i></div><h3>Dark Web</h3><p>Tor Nodes, .onion Analysis</p><span class="mod-badge">PRO</span></div>
+</div>
+<h2 class="section-title">🚀 ADVANCED CAPABILITIES</h2>
+<div class="modules">
+    <div class="mod" onclick="investigateSocial()"><div class="mod-icon"><i class="fas fa-share-alt"></i></div><h3>Social Deep Scan</h3><p>Profile Scraping, Activity Patterns</p><span class="mod-badge" style="background:var(--g)">LIVE</span></div>
+    <div class="mod" onclick="investigateImage()"><div class="mod-icon"><i class="fas fa-image"></i></div><h3>Image OSINT</h3><p>EXIF Data, Reverse Image Search</p><span class="mod-badge" style="background:var(--g)">LIVE</span></div>
+    <div class="mod" onclick="investigateDocument()"><div class="mod-icon"><i class="fas fa-file-alt"></i></div><h3>Document Intel</h3><p>PDF/Office Metadata Extract</p><span class="mod-badge" style="background:var(--g)">LIVE</span></div>
+    <div class="mod" onclick="investigateNetwork()"><div class="mod-icon"><i class="fas fa-project-diagram"></i></div><h3>Network Recon</h3><p>Advanced Port Scan, Services</p><span class="mod-badge" style="background:var(--g)">LIVE</span></div>
+    <div class="mod" onclick="investigateThreat()"><div class="mod-icon"><i class="fas fa-shield-virus"></i></div><h3>Threat Intel</h3><p>Malware Hash, IOC Detection</p><span class="mod-badge" style="background:var(--g)">LIVE</span></div>
+    <div class="mod" onclick="investigateCrypto()"><div class="mod-icon"><i class="fab fa-bitcoin"></i></div><h3>Crypto Tracing</h3><p>BTC/ETH Address Analysis</p><span class="mod-badge" style="background:var(--g)">LIVE</span></div>
+    <div class="mod" onclick="investigateGeolocation()"><div class="mod-icon"><i class="fas fa-map-marked-alt"></i></div><h3>Geolocation</h3><p>Advanced Location Tracking</p><span class="mod-badge" style="background:var(--g)">LIVE</span></div>
+    <div class="mod" onclick="generateReport()"><div class="mod-icon"><i class="fas fa-file-pdf"></i></div><h3>Reports</h3><p>PDF/HTML Professional Export</p><span class="mod-badge" style="background:var(--g)">LIVE</span></div>
+</div>
+<style>
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;margin-bottom:2rem}
+.feature-card{background:var(--card);border-radius:16px;padding:1.5rem;border:1px solid rgba(0,240,255,.1)}
+.feature-card h3{font-family:'Orbitron';font-size:.9rem;color:var(--p);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.feat-list{list-style:none}
+.feat-list li{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.8rem}
+.feat-list li:last-child{border:none}
+.feat-list i{color:var(--g);font-size:.7rem}
+.history-section{background:var(--card);border-radius:16px;padding:1.5rem;border:1px solid rgba(0,240,255,.1);margin-bottom:2rem}
+.history-section h3{font-family:'Orbitron';font-size:.9rem;color:var(--p);margin-bottom:1rem}
+.history-list{max-height:200px;overflow-y:auto}
+.hist-item{display:flex;justify-content:space-between;align-items:center;padding:.6rem .8rem;margin-bottom:.4rem;background:rgba(0,0,0,.3);border-radius:8px;cursor:pointer;transition:.2s;font-size:.8rem}
+.hist-item:hover{background:rgba(0,240,255,.1)}
+.hist-query{font-family:'JetBrains Mono';color:var(--p);font-size:.75rem}
+.hist-type{font-size:.65rem;color:var(--dim);background:rgba(255,255,255,.05);padding:.2rem .5rem;border-radius:10px}
+.no-hist{text-align:center;color:var(--dim);padding:2rem;font-size:.8rem}
+</style>
+<h2 class="section-title">⚡ PLATFORM FEATURES</h2>
+<div class="features-grid">
+    <div class="feature-card">
+        <h3><i class="fas fa-search"></i> Intelligence Gathering</h3>
+        <ul class="feat-list">
+            <li><i class="fas fa-check"></i> Real-time DNS enumeration</li>
+            <li><i class="fas fa-check"></i> WHOIS data extraction</li>
+            <li><i class="fas fa-check"></i> SSL certificate analysis</li>
+            <li><i class="fas fa-check"></i> 60+ subdomain discovery</li>
+            <li><i class="fas fa-check"></i> Technology fingerprinting</li>
+        </ul>
+    </div>
+    <div class="feature-card">
+        <h3><i class="fas fa-shield-alt"></i> Threat Detection</h3>
+        <ul class="feat-list">
+            <li><i class="fas fa-check"></i> Tor exit node detection</li>
+            <li><i class="fas fa-check"></i> VPN/Proxy identification</li>
+            <li><i class="fas fa-check"></i> Malicious URL detection</li>
+            <li><i class="fas fa-check"></i> Phishing pattern analysis</li>
+            <li><i class="fas fa-check"></i> Threat level assessment</li>
+        </ul>
+    </div>
+    <div class="feature-card">
+        <h3><i class="fas fa-users"></i> Social Intelligence</h3>
+        <ul class="feat-list">
+            <li><i class="fas fa-check"></i> 30+ platform username search</li>
+            <li><i class="fas fa-check"></i> Email breach checking</li>
+            <li><i class="fas fa-check"></i> Social profile discovery</li>
+            <li><i class="fas fa-check"></i> Phone number lookup</li>
+            <li><i class="fas fa-check"></i> Carrier identification</li>
+        </ul>
+    </div>
+</div>
+<div class="history-section">
+    <h3><i class="fas fa-history"></i> Recent Investigations</h3>
+    <div class="history-list" id="history-list"><div class="no-hist">No recent searches yet</div></div>
+</div>
+</div>
+<footer style="text-align:center;padding:2rem 1rem;border-top:1px solid rgba(0,240,255,.15);background:var(--card)">
+    <div style="font-family:'Orbitron';font-size:1.3rem;margin-bottom:.5rem;background:linear-gradient(90deg,var(--p),var(--s));-webkit-background-clip:text;-webkit-text-fill-color:transparent">MDIntel PRO</div>
+    <div style="font-size:.85rem;color:var(--dim);margin-bottom:1rem">Advanced Open Source Intelligence Framework</div>
+    <div style="font-size:.9rem;margin-bottom:1rem">© 2026 <a href="https://abushalem.site" target="_blank" style="color:var(--p);text-decoration:none;font-weight:600">MD ABU SHALEM ALAM</a> | All Rights Reserved</div>
+    <div style="display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap">
+        <a href="https://abushalem.site" target="_blank" style="color:var(--txt);opacity:.7;text-decoration:none;font-size:.8rem;display:flex;align-items:center;gap:.4rem"><i class="fas fa-globe"></i> Website</a>
+        <a href="https://github.com/MD-HACKER07" target="_blank" style="color:var(--txt);opacity:.7;text-decoration:none;font-size:.8rem;display:flex;align-items:center;gap:.4rem"><i class="fab fa-github"></i> GitHub</a>
+        <a href="mailto:md@abushalem.site" style="color:var(--txt);opacity:.7;text-decoration:none;font-size:.8rem;display:flex;align-items:center;gap:.4rem"><i class="fas fa-envelope"></i> Contact</a>
+    </div>
+    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.05);font-size:.7rem;color:var(--dim)">
+        ⚠️ For Educational & Authorized Use Only | Always obtain proper authorization before investigating any target
+    </div>
+</footer>
+<script>
+let selectedType='';
+const typeBtns=document.querySelectorAll('.tbtn');
+typeBtns.forEach(btn=>{btn.addEventListener('click',()=>{typeBtns.forEach(b=>b.classList.remove('active'));btn.classList.add('active');selectedType=btn.dataset.type||'';});});
+function setType(t){selectedType=t;typeBtns.forEach(b=>b.classList.toggle('active',(b.dataset.type||'')===(t||'')));document.getElementById('query').focus();}
+async function investigate(){
+    const q=document.getElementById('query').value.trim();
+    if(!q){alert('Please enter a target to investigate');return;}
+    document.getElementById('loading').classList.add('active');
+    document.getElementById('results').classList.remove('active');
+    try{
+        const r=await fetch('/api/investigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,type:selectedType||null})});
+        const d=await r.json();
+        if(d.error){throw new Error(d.error);}
+        document.getElementById('res-type').textContent=d.type||'RESULT';
+        document.getElementById('res-query').textContent=d.query||q;
+        document.getElementById('res-data').textContent=JSON.stringify(d.data||d,null,2);
+        const badge=document.getElementById('badge');
+        const threatLevel=d.threat_level||'UNKNOWN';
+        const threat=String(threatLevel).toUpperCase();
+        badge.textContent=threat;
+        const threatClass=String(threatLevel).toLowerCase();
+        badge.className='badge badge-'+threatClass;
+        document.getElementById('results').classList.add('active');
+        loadStats();loadHistory();
+    }catch(e){alert('Investigation Error: '+e.message);}
+    document.getElementById('loading').classList.remove('active');
+}
+function copyResults(){
+    const data=document.getElementById('res-data').textContent;
+    navigator.clipboard.writeText(data).then(()=>alert('Results copied to clipboard!')).catch(()=>alert('Copy failed'));
+}
+function downloadResults(){
+    const data=document.getElementById('res-data').textContent;
+    const query=document.getElementById('res-query').textContent;
+    const blob=new Blob([`MDIntel Report\n© MD ABU SHALEM ALAM | abushalem.site\n\nTarget: ${query}\nTimestamp: ${new Date().toISOString()}\n\n${data}`],{type:'text/plain'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`mdintel_${query.replace(/[^a-z0-9]/gi,'_')}_${Date.now()}.txt`;a.click();
+}
+function clearResults(){document.getElementById('results').classList.remove('active');document.getElementById('query').value='';document.getElementById('query').focus();}
+async function loadStats(){
+    try{const r=await fetch('/api/stats');const d=await r.json();document.getElementById('stat-searches').textContent=d.database?.total_searches||0;document.getElementById('stat-results').textContent=d.database?.total_results||0;}catch(e){}
+}
+async function loadHistory(){
+    try{
+        const r=await fetch('/api/history?limit=10');const d=await r.json();const list=document.getElementById('history-list');
+        if(d.history&&d.history.length>0){
+            list.innerHTML=d.history.map(h=>`<div class="hist-item" onclick="document.getElementById('query').value='${h.query}';investigate()"><span class="hist-query">${h.query}</span><span class="hist-type">${h.intel_type}</span></div>`).join('');
+        }else{list.innerHTML='<div class="no-hist">No recent searches yet</div>';}
+    }catch(e){}
+}
+document.getElementById('query').addEventListener('keypress',e=>{if(e.key==='Enter')investigate();});
+loadStats();loadHistory();
+
+// Advanced module functions
+async function investigateSocial(){
+    const username=prompt('Enter username for Social Deep Scan:');
+    if(!username)return;
+    document.getElementById('loading').classList.add('active');
+    try{
+        const r=await fetch(`/api/social/${encodeURIComponent(username)}`);
+        const d=await r.json();
+        showResult('SOCIAL_SCAN',username,d.data||d);
+    }catch(e){alert('Error: '+e.message);}
+    document.getElementById('loading').classList.remove('active');
+}
+
+async function investigateImage(){
+    const url=prompt('Enter image URL for EXIF analysis:');
+    if(!url)return;
+    document.getElementById('loading').classList.add('active');
+    try{
+        const r=await fetch('/api/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+        const d=await r.json();
+        showResult('IMAGE_OSINT',url,d.data||d);
+    }catch(e){alert('Error: '+e.message);}
+    document.getElementById('loading').classList.remove('active');
+}
+
+async function investigateDocument(){
+    const url=prompt('Enter document URL (PDF/DOC):');
+    if(!url)return;
+    document.getElementById('loading').classList.add('active');
+    try{
+        const r=await fetch('/api/document',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+        const d=await r.json();
+        showResult('DOCUMENT_INTEL',url,d.data||d);
+    }catch(e){alert('Error: '+e.message);}
+    document.getElementById('loading').classList.remove('active');
+}
+
+async function investigateNetwork(){
+    const target=prompt('Enter IP or domain for Network Recon:');
+    if(!target)return;
+    document.getElementById('loading').classList.add('active');
+    try{
+        const r=await fetch(`/api/network/${encodeURIComponent(target)}`);
+        const d=await r.json();
+        showResult('NETWORK_RECON',target,d.data||d);
+    }catch(e){alert('Error: '+e.message);}
+    document.getElementById('loading').classList.remove('active');
+}
+
+async function investigateThreat(){
+    const ioc=prompt('Enter IOC (hash, IP, domain, URL):');
+    if(!ioc)return;
+    document.getElementById('loading').classList.add('active');
+    try{
+        const r=await fetch('/api/threat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ioc})});
+        const d=await r.json();
+        showResult('THREAT_INTEL',ioc,d.data||d);
+    }catch(e){alert('Error: '+e.message);}
+    document.getElementById('loading').classList.remove('active');
+}
+
+async function investigateCrypto(){
+    const address=prompt('Enter BTC/ETH address:');
+    if(!address)return;
+    document.getElementById('loading').classList.add('active');
+    try{
+        const r=await fetch(`/api/crypto/${encodeURIComponent(address)}`);
+        const d=await r.json();
+        showResult('CRYPTO_TRACE',address,d.data||d);
+    }catch(e){alert('Error: '+e.message);}
+    document.getElementById('loading').classList.remove('active');
+}
+
+async function investigateGeolocation(){
+    const ip=prompt('Enter IP address for Geolocation:');
+    if(!ip)return;
+    document.getElementById('loading').classList.add('active');
+    try{
+        const r=await fetch(`/api/geolocation/${encodeURIComponent(ip)}`);
+        const d=await r.json();
+        showResult('GEOLOCATION',ip,d.data||d);
+    }catch(e){alert('Error: '+e.message);}
+    document.getElementById('loading').classList.remove('active');
+}
+
+async function generateReport(){
+    const query=document.getElementById('query').value.trim()||prompt('Enter target for report:');
+    if(!query)return;
+    try{
+        const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
+        const blob=await r.blob();
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');a.href=url;a.download=`mdintel_report_${query.replace(/[^a-z0-9]/gi,'_')}.txt`;a.click();
+    }catch(e){alert('Error: '+e.message);}
+}
+
+function showResult(type,query,data){
+    document.getElementById('res-type').textContent=type;
+    document.getElementById('res-query').textContent=query;
+    document.getElementById('res-data').textContent=JSON.stringify(data,null,2);
+    document.getElementById('badge').textContent='COMPLETE';
+    document.getElementById('badge').className='badge badge-safe';
+    document.getElementById('results').classList.add('active');
+    loadStats();loadHistory();
+}
+</script>
+<script>
+// Anti-copy protection - © 2026 MD ABU SHALEM ALAM
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+    if(e.ctrlKey&&['c','C','u','U','s','S','p','P'].includes(e.key))e.preventDefault();
+    if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['i','I','j','J','c','C'].includes(e.key)))e.preventDefault();
+});
+document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+(function(){const d=new Date();if(d.getTime())console.log('%c🛡️ MDIntel PRO - Protected','color:#00f0ff;font-size:20px;font-weight:bold');console.log('%c© 2026 MD ABU SHALEM ALAM | https://abushalem.site','color:#ff00ff;font-size:12px');console.log('%c⚠️ Unauthorized access or copying is strictly prohibited','color:#ff0055;font-size:11px');})();
+</script>
 </body>
 </html>
